@@ -1,0 +1,51 @@
+apply plugin: 'com.android.application'
+apply from: 'app-settings.gradle'
+
+android {
+    namespace = "com.kolkataadda.chairoll"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId project.ext.kolkataAdda.applicationId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode project.ext.kolkataAdda.versionCode.toInteger()
+        versionName project.ext.kolkataAdda.versionName
+        manifestPlaceholders = [admobAppId: project.ext.kolkataAdda.appId]
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// 체류시간 재기(선택): Firebase 콘솔에서 받은 google-services.json 을 이 폴더에 넣으면 켜진다. 없으면 아무것도 달라지지 않는다
+if (project.ext.kolkataAdda.firebase) {
+    apply plugin: 'com.google.gms.google-services'
+    dependencies {
+        implementation platform('com.google.firebase:firebase-bom:35.3.0')
+        implementation 'com.google.firebase:firebase-analytics'
+    }
+}

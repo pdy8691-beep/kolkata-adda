@@ -1,0 +1,18 @@
+{
+	"appId": "com.kolkataadda.chairoll",
+	"appName": "Kolkata Adda",
+	"webDir": "www",
+	"server": {
+		"errorPath": "update.html"
+	},
+	"android": {
+		"backgroundColor": "#3B0F2E",
+		"minWebViewVersion": 84
+	},
+	"plugins": {
+		"SystemBars": {
+			"style": "DARK",
+			"initialViewportFitValueHint": "cover"
+		}
+	}
+}

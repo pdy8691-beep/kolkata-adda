@@ -1,0 +1,12 @@
+// 플러그인 소스는 capacitor-libs 폴더에 함께 들어 있어 Node.js 설치가 필요 없다 (Capacitor 8.7.2, AdMob 8.5.1, App 8.1.3, Share 8.0.4)
+include ':capacitor-android'
+project(':capacitor-android').projectDir = new File(rootDir, 'capacitor-libs/capacitor-android')
+
+include ':capacitor-community-admob'
+project(':capacitor-community-admob').projectDir = new File(rootDir, 'capacitor-libs/admob')
+
+include ':capacitor-app'
+project(':capacitor-app').projectDir = new File(rootDir, 'capacitor-libs/app')
+
+include ':capacitor-share'
+project(':capacitor-share').projectDir = new File(rootDir, 'capacitor-libs/share')

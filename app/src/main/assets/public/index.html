@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kolkata Adda: Chai &amp; Roll</title>
+<meta name="theme-color" content="#3B0F2E">
+<!-- 웹폰트 2종(Alkatra, Baloo Da 2 / SIL OFL)은 assets/fonts 에 들어 있어 오프라인에서도 같은 모양이다. 선언은 css/style.css -->
+<link rel="stylesheet" href="./css/style.css">
+
+<!-- ===========================================================================
+ [AD-CONNECT-WEB] 웹 광고(Google AdSense H5 Games Ads) SDK 연결 위치
+ 0) H5 Games Ads는 신청 후 승인이 필요하다 (승인된 AdSense 계정 필요): https://support.google.com/adsense/answer/1705831
+ 1) 아래 두 script 블록을 이 주석 밖으로 꺼내고, ca-pub 뒤 숫자를 본인 게시자 ID로 바꾼다.
+ 2) 개발 중에는 data-adbreak-test="on" 을 유지한다 (테스트 광고). 출시할 때 이 속성을 지운다.
+ 3) js/config.js 에서 ads.provider 를 'web' 으로 바꾼다.
+ 주의: 이 SDK는 http(s) 서버에서만 동작한다. file:// 로 열면 광고 없이 게임만 진행된다.
+
+ <script async data-adbreak-test="on"
+   src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000"
+   crossorigin="anonymous"></script>
+ <script>
+   window.adsbygoogle = window.adsbygoogle || [];
+   var adBreak = adConfig = function (o) { adsbygoogle.push(o); };
+ </script>
+
+ [AD-CONNECT-ADMOB] 앱 광고(AdMob)는 script 태그가 필요 없다.
+ Capacitor 앱으로 감싸면 window.Capacitor.Plugins.AdMob 이 주입되고, js/adAdapter.js 가 그것을 찾아 쓴다.
+============================================================================ -->
+</head>
+<body>
+<div id="app">
+  <!-- [AD-SLOT-TOP] 상단 배너 자리. 높이를 미리 예약해 두므로 광고가 늦게 떠도 화면이 밀리지 않는다. -->
+  <div id="adTop" class="ad-slot" role="complementary" data-i18n-aria="adLabel"></div>
+
+  <main id="stage">
+    <canvas id="game" role="img" data-i18n-aria="title"></canvas>
+
+    <!-- 메인 로비: 노점 하나, 오늘 표 하나, 시작 하나. 매일 받는 것은 '오늘', 단골과 대결은 '아따'에 모았다 -->
+    <section id="lobby" class="layer" hidden>
+      <!-- 로비: 그림이 먼저. 단추는 '시작' 하나와 그 아래 한 판에 나란히 놓인 셋뿐 -->
+      <header class="top"><div class="plate"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><b id="lbCoins">0</b></div><span class="gap"></span>
+        <button id="btnLang" class="lang" data-i18n-aria="lang"><b data-l="en">EN</b><b data-l="bn">বাং</b></button>
+        <button id="btnSettings" class="icon" data-i18n-aria="settings"><canvas class="ic" data-sprite="ic_gear" aria-hidden="true"></canvas></button></header>
+      <footer class="bar">
+        <div class="playbox"><button id="btnPlay" class="btn red big"><span data-i18n="play"></span><canvas class="hand" data-sprite="hand" aria-hidden="true"></canvas></button>
+          <button id="btnMap" class="daytag"><canvas id="lbEvent" class="ic" data-sprite="ic_rain" aria-hidden="true" hidden></canvas><b id="lbDay"></b><span id="lbPlace"></span><i class="go" aria-hidden="true"></i></button></div>
+        <nav class="board">
+          <button id="btnShop"><canvas class="ic" data-sprite="ic_brush" aria-hidden="true"></canvas><span data-i18n="shop"></span><i class="dot" hidden></i></button>
+          <button id="btnToday"><canvas class="ic" data-sprite="ic_gift" aria-hidden="true"></canvas><span data-i18n="today"></span><i class="dot" hidden></i></button>
+          <button id="btnAdda"><canvas class="ic" data-sprite="ic_duel" aria-hidden="true"></canvas><span data-i18n="adda"></span><i class="dot" hidden></i></button></nav>
+      </footer>
+    </section>
+
+    <!-- 노점 꾸미기: 위쪽에 내 노점이 보이는 채로 아래에서 올라온다 -->
+    <section id="mShop" class="modal bottom" hidden role="dialog" aria-modal="true" aria-labelledby="shopH">
+      <div class="panel"><h2 id="shopH" class="ribbon"><span data-i18n="shopTitle"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button>
+        <div class="tabs"><button data-tab="stall" class="on" data-i18n="stallTab"></button><button data-tab="menu" data-i18n="menuTab"></button><button data-tab="extra" data-i18n="extrasTab"></button><div class="plate"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><b id="shopCoins">0</b></div></div>
+        <div id="shopList" class="list"></div></div>
+    </section>
+
+    <!-- 오늘: 과자상자 · 미션 3개 · 광고 보고 받기를 한 화면에 -->
+    <section id="mToday" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="tdH">
+      <div class="panel"><h2 id="tdH" class="ribbon"><span data-i18n="today"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button>
+        <div class="list" id="todayList">
+          <p id="festNote" class="fest" hidden></p>
+          <div class="box" id="giftBox"><div class="hd"><b data-i18n="giftTitle"></b><button id="btnTakeGift" class="btn red"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><span></span></button></div><div id="giftGrid" class="sweets"></div></div>
+          <div id="missionList" class="stackl"></div>
+          <!-- [AD-HOOK-REWARDED] 로비 보상: 코인 또는 도우미 하나 -->
+          <div class="box" id="freeBox"><div class="hd"><canvas class="ic" data-sprite="ic_ad" aria-hidden="true"></canvas><b data-i18n="freeYes"></b><small id="freeLeft"></small></div><div class="two"><button id="btnFreeYes" class="btn green"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><span></span></button><button id="btnFreeItem" class="btn green"><canvas class="ic" data-sprite="thala" aria-hidden="true"></canvas><span>+1</span></button></div></div>
+        </div></div>
+    </section>
+
+    <!-- 아따: 야시장(끝없는 영업) · 단골 수첩 · 대결 -->
+    <section id="mAdda" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="adH">
+      <div class="panel"><h2 id="adH" class="ribbon"><span data-i18n="adda"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button>
+        <div class="list"><button id="btnNight" class="row card"><canvas class="ic" data-sprite="ic_moon" aria-hidden="true"></canvas><span class="info"><b data-i18n="night"></b><small id="nightSub"></small></span><i class="dot" hidden></i></button><button id="btnRegs" class="row card"><canvas class="ic" data-sprite="ic_book" aria-hidden="true"></canvas><span class="info"><b data-i18n="regs"></b><small id="addaRegs"></small></span><i class="dot" hidden></i></button><button id="btnDuel" class="row card"><canvas class="ic" data-sprite="ic_duel" aria-hidden="true"></canvas><span class="info"><b data-i18n="duelName"></b><small data-i18n="duelSub"></small></span></button></div></div>
+    </section>
+
+    <section id="mMap" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mapH">
+      <div class="panel"><h2 id="mapH" class="ribbon"><span data-i18n="mapTitle"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button><p class="mapstars"><canvas class="ic" data-sprite="star" aria-hidden="true"></canvas><b id="mapStars">0</b></p><div id="mapList" class="list"></div></div>
+    </section>
+
+    <!-- 단골 수첩: 손님 9명의 하트와 이야기 -->
+    <section id="mRegs" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rgH">
+      <div class="panel"><h2 id="rgH" class="ribbon"><span data-i18n="regsTitle"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button>
+        <div class="album"><canvas id="rgFace" class="portrait" data-sprite="p_didi_idle" aria-hidden="true"></canvas><div class="info"><b id="rgName"></b><small id="rgRole"></small><div id="rgHearts" class="hearts"></div><div class="bar2"><i id="rgBar"></i></div><small id="rgNext"></small></div></div>
+        <ul id="rgStory" class="story"></ul><button id="btnReg" class="btn red wide"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><span></span></button>
+        <div id="rgGrid" class="faces"></div><p class="note" data-i18n="regsNote"></p></div>
+    </section>
+
+    <section id="mSettings" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="setH">
+      <div class="panel"><h2 id="setH" class="ribbon"><span data-i18n="settings"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button><div class="list" id="setList">
+        <button class="row sw" data-set="sound" role="switch"><b data-i18n="sfx"></b><i class="knob"></i></button><button class="row sw" data-set="music" role="switch"><b data-i18n="music"></b><i class="knob"></i></button><button class="row sw" data-set="haptic" role="switch"><b data-i18n="haptic"></b><i class="knob"></i></button>
+        <div class="row"><b data-i18n="lang"></b><span class="seg"><button data-lang="en">English</button><button data-lang="bn">বাংলা</button></span></div>
+        <div class="row" id="playRow"><span class="info"><b data-i18n="playTime"></b><small id="playLine"></small></span><button id="btnPlayLog" class="btn use"><span data-i18n="playSend"></span></button></div>
+        <button id="btnAdPriv" class="row" hidden><b data-i18n="adPrivacy"></b></button><button id="btnPriv" class="row" hidden><b data-i18n="privacy"></b></button></div><p id="appVer" class="note"></p></div>
+    </section>
+
+    <section id="mPause" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pauH">
+      <div class="panel"><h2 id="pauH" class="ribbon"><span data-i18n="paused"></span></h2><canvas class="art" data-sprite="chai0" aria-hidden="true"></canvas><button id="btnResume" class="btn red big wide"><span data-i18n="resume"></span></button><button id="btnRestart" class="btn blue wide"><span data-i18n="restart"></span></button><button id="btnQuit" class="btn white wide"><span data-i18n="lobby"></span></button>
+        <div class="minis"><button class="icon" data-set="sound"><canvas class="ic" data-sprite="ic_sound" aria-hidden="true"></canvas></button><button class="icon" data-set="music"><canvas class="ic" data-sprite="ic_music" aria-hidden="true"></canvas></button></div></div>
+    </section>
+
+    <!-- 야시장: 손님이 쌓일 때마다 선물 셋 중 하나를 고른다 -->
+    <section id="mPick" class="modal results" hidden role="dialog" aria-modal="true" aria-labelledby="pkH">
+      <div class="panel"><canvas class="boss" data-sprite="boss_cheer" aria-hidden="true"></canvas><h2 id="pkH" class="ribbon"><span data-i18n="pickTitle"></span></h2><div id="pickList" class="list"></div><p id="pickNote" class="note"></p><div id="pickHave" class="have" aria-hidden="true"></div></div>
+    </section>
+
+    <!-- [AD-HOOK-REWARDED] 가게가 닫히기 직전 한 번 이어하기 -->
+    <section id="mRevive" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rvH">
+      <div class="panel"><h2 id="rvH" class="ribbon"><span data-i18n="rvTitle"></span></h2><canvas class="art big" data-sprite="boss_sad" aria-hidden="true"></canvas><p class="lead" data-i18n="rvText"></p><button id="btnRvYes" class="btn green wide"><canvas class="ic" data-sprite="ic_ad" aria-hidden="true"></canvas><span data-i18n="rvYes"></span></button><button id="btnRvNo" class="btn white wide"><span data-i18n="rvNo"></span></button></div>
+    </section>
+
+    <!-- 정산 모달 -->
+    <section id="mResults" class="modal results" hidden role="dialog" aria-modal="true" aria-labelledby="resTitle">
+      <div class="panel"><canvas class="boss" data-sprite="boss_cheer" aria-hidden="true"></canvas><h2 class="ribbon"><span id="resTitle"></span></h2><button id="btnShare" class="share" data-i18n-aria="share"><canvas class="ic" data-sprite="ic_share" aria-hidden="true"></canvas></button>
+        <div class="stars3" id="resStars" aria-hidden="true"><canvas data-sprite="star0"></canvas><canvas data-sprite="star0"></canvas><canvas data-sprite="star0"></canvas></div>
+        <ul id="resGoals" class="goals"></ul>
+        <div class="earn"><canvas class="ic" data-sprite="coin" aria-hidden="true"></canvas><b id="resCoins">0</b><i id="resBadge" data-i18n="newBest" hidden></i></div><p id="resNote" class="note"></p>
+        <!-- [AD-HOOK-REWARDED] 보상형 광고 버튼. 클릭 처리는 js/main.js 의 onDouble() -->
+        <button id="btnReward" class="btn green wide"><canvas class="ic" data-sprite="ic_ad" aria-hidden="true"></canvas><span></span><i class="tag" id="rewardTag" hidden></i></button>
+        <button id="btnNext" class="btn red big wide"><span></span><canvas id="nextEv" class="ic" data-sprite="ic_rain" aria-hidden="true" hidden></canvas></button>
+        <div class="trio"><button id="btnResLobby" class="btn white" data-i18n-aria="home"><canvas class="ic" data-sprite="ic_home" aria-hidden="true"></canvas></button><button id="btnAgain" class="btn white" data-i18n-aria="replay"><canvas class="ic" data-sprite="ic_retry" aria-hidden="true"></canvas></button><button id="btnResShop" class="btn blue"><canvas class="ic" id="upIcon" data-sprite="ic_brush" aria-hidden="true"></canvas><span class="up"><em id="upText"></em><i><b id="upBar"></b></i></span><i class="dot" hidden></i></button></div></div>
+    </section>
+
+    <!-- 아따 대결: 인원 고르기 → 폰 넘기기 → 순위 -->
+    <section id="mDuel" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="duH">
+      <div class="panel"><h2 id="duH" class="ribbon"><span data-i18n="duelTitle"></span></h2><button class="close" data-close data-i18n-aria="close"><canvas class="ic" data-sprite="ic_x" aria-hidden="true"></canvas></button><canvas class="art big" data-sprite="ic_duel" aria-hidden="true"></canvas><p id="duelText" class="lead"></p><p class="note" data-i18n="duelPick"></p><div id="duelPicks" class="picks"></div></div>
+    </section>
+    <section id="mPass" class="modal results" hidden role="dialog" aria-modal="true" aria-labelledby="paH">
+      <div class="panel"><h2 id="paH" class="ribbon"><span id="paT"></span></h2><canvas id="passFace" class="face" data-sprite="p_babu_idle" aria-hidden="true"></canvas><b id="passName" class="who"></b><p id="passBeat" class="lead"></p><ol id="passList" class="rank"></ol><button id="btnReady" class="btn red big wide"><span data-i18n="ready"></span></button></div>
+    </section>
+    <section id="mDuelEnd" class="modal results" hidden role="dialog" aria-modal="true" aria-labelledby="duelWin">
+      <div class="panel"><canvas class="crown" data-sprite="crown" aria-hidden="true"></canvas><canvas id="winFace" class="boss face2" data-sprite="p_babu_happy" aria-hidden="true"></canvas><h2 class="ribbon"><span id="duelWin"></span></h2><button id="btnShareDuel" class="share" data-i18n-aria="share"><canvas class="ic" data-sprite="ic_share" aria-hidden="true"></canvas></button><ol id="duelRank" class="rank"></ol><p id="duelPays" class="lead"></p><p id="duelBonus" class="note"></p><button id="btnRematch" class="btn red big wide"><span data-i18n="rematch"></span></button><button id="btnDuelHome" class="btn white wide"><canvas class="ic" data-sprite="ic_home" aria-hidden="true"></canvas><span data-i18n="home"></span></button></div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="loading"><b>Kolkata Adda</b><b class="bn">কলকাতা আড্ডা</b><i><em></em></i></div>
+  </main>
+
+  <!-- [AD-SLOT-BOTTOM] 하단 배너 자리 (예약 높이 고정) -->
+  <div id="adBottom" class="ad-slot" role="complementary" data-i18n-aria="adLabel"></div>
+  <!-- Mock 전면/보상형 광고가 그려지는 자리 (js/adAdapter.js) -->
+  <div id="adOverlay" hidden></div>
+</div>
+
+<!-- 모듈 로드 순서: 데이터 → 공용 → 그림 → 광고 → 규칙 → 화면 → 배선. 번들러 없이 일반 script 로 동작한다. -->
+<script src="./js/app-config.js"></script>
+<script src="./js/native.js"></script>
+<script src="./js/config.js"></script>
+<script src="./js/i18n.js"></script>
+<script src="./js/storage.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/art/ink.js"></script>
+<script src="./js/art/people.js"></script>
+<script src="./js/art/things.js"></script>
+<script src="./js/art/places.js"></script>
+<script src="./js/atlas.js"></script>
+<script src="./js/assetLoader.js"></script>
+<script src="./js/adAdapter.js"></script>
+<script src="./js/gameEngine.js"></script>
+<script src="./js/scene.js"></script>
+<script src="./js/shareCard.js"></script>
+<script src="./js/uiRenderer.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>

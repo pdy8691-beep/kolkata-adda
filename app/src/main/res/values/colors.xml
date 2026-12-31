@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_ink">#3B0F2E</color>
+    <color name="brand_yellow">#FFC21F</color>
+    <color name="colorPrimary">#3B0F2E</color>
+    <color name="colorPrimaryDark">#3B0F2E</color>
+    <color name="colorAccent">#E5176F</color>
+</resources>

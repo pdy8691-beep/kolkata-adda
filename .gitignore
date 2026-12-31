@@ -1,0 +1,26 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys and secrets — never commit
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+upload-keystore.jks
+
+# Firebase config (optional; add via local file only if enabling Analytics)
+app/google-services.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

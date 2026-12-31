@@ -1,0 +1,25 @@
+// 최상위 빌드 파일. Android Studio가 AGP(안드로이드 빌드 도구)를 올리자고 물으면 올리지 않는다. 이 조합으로 맞춰 두었다.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+        // 체류시간 재기(선택): app/google-services.json 을 넣었을 때만 받는다
+        if (new File(rootDir, 'app/google-services.json').exists()) classpath 'com.google.gms:google-services:4.6.0'
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
