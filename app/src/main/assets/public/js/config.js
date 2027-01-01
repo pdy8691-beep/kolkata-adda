@@ -185,7 +185,7 @@
          https://support.google.com/admob/answer/6128877 */
       banner: { top: true, bottom: true, height: 50, duringPlay: false },
       interstitial: { newPlayerRounds: 3, skipFirstRounds: 1, everyNRounds: 3, minGapSec: 150, afterRewardSec: 120 },   // 처음 3판(평생)·접속 후 첫 판은 없음. 그 뒤 3판에 한 번, 150초 이상 간격. 방금 보상형 광고를 본 사람에게도 띄우지 않는다
-      interstitialTimeoutMs: 2500,          // 전면 광고: 이 시간 안에 뜨지 않으면 건너뛰고 정산 화면으로
+      interstitialTimeoutMs: 6000,          // 전면 광고: 이미 받아 둔 광고가 이 시간 안에 뜨지 않으면 건너뛰고 정산 화면으로 (받아 둔 광고가 없으면 기다리지 않는다). 짧게 두면 느린 폰에서 광고가 다음 판 도중에 뒤늦게 뜬다
       loadTimeoutMs: 6000,                  // 보상형 광고: 한 번 요청하고 답을 기다리는 시간
       rewardTapMs: 8000,                    // 보상형 광고: 단추를 누른 뒤 기다리는 최대 시간. 지나면 '지금은 광고가 없다'고 알리고 놓아준다
       hardTimeoutMs: 120000,                // 광고가 닫히지 않는 비정상 상황의 최종 안전장치

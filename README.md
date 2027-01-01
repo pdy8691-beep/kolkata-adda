@@ -1,7 +1,7 @@
 # Kolkata Adda: Chai & Roll — Android 앱
 
 콜카타 길거리 음식 노점을 60초 동안 운영하는 캐주얼 아케이드·타이쿤 게임의 Android(Capacitor 8 + WebView) 프로젝트입니다.
-앱 이름 `Kolkata Adda: Chai & Roll` · 패키지 `com.kolkataadda.chairoll` · 버전 `1.0.0 (1)` · 언어 영어/벵골어.
+앱 이름 `Kolkata Adda: Chai & Roll` · 패키지 `com.kolkataadda.chairoll` · 버전 `1.0.1 (2)` · 언어 영어/벵골어.
 
 - 웹 버전(같은 게임, 광고는 Mock): 저장소 밖 `web-version/` 원본에서 `app/src/main/assets/public/`로 들어와 있습니다.
 - 이 저장소는 **비밀 키·서명 파일·토큰을 담지 않습니다.** 업로드 키(keystore)는 저장소 밖에 보관합니다.
